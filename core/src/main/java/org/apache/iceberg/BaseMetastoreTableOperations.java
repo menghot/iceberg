@@ -124,6 +124,13 @@ public abstract class BaseMetastoreTableOperations extends BaseMetastoreOperatio
     }
 
     long start = System.currentTimeMillis();
+
+    // Drop keys that are no longer referenced by any live snapshot.
+    metadata = KeyMetadataUtil.pruneUnreferencedEncryptionKeys(metadata);
+
+    // Validate that every snapshot references only keys (and its parent) registered in the table metadata encryption keys.
+    KeyMetadataUtil.validateSnapshotEncryptionKeys(metadata);
+
     doCommit(base, metadata);
     CatalogUtil.deleteRemovedMetadataFiles(io(), base, metadata);
     requestRefresh();
